@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Strength Checker</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#eef1f6;color:#1d2433;margin:0;padding:16px}
+main{max-width:440px;margin:40px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 4px 18px #0002}
+input[type=password],input[type=text]{width:100%;box-sizing:border-box;padding:10px;font-size:16px}
+button{margin-top:12px;padding:10px 18px;font-size:15px;background:#2456c9;color:#fff;border:0;border-radius:6px;cursor:pointer}
+#result{font-size:22px;font-weight:600;margin-top:18px}
+td{padding:3px 24px 3px 0}.note{font-size:13px;color:#5a6275}
+</style>
+</head>
+<body>
+<main>
+<h1>Password Strength Checker</h1>
+<form id="form">
+  <input id="pw" type="password" placeholder="Type a test password" autocomplete="off" maxlength="256">
+  <p><label><input type="checkbox" id="show"> Show password</label></p>
+  <button>Check strength</button>
+</form>
+<div id="result" aria-live="polite"></div>
+<table id="table"></table>
+<p class="note">Demo only: do not enter a real password. The rating mostly reflects length, so a long but guessable password can still be rated Strong.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$("show").onchange = e => $("pw").type = e.target.checked ? "text" : "password";
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("table").innerHTML = "";
+  try {
+    const r = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"},
+                                       body: JSON.stringify({password: $("pw").value})});
+    const d = await r.json();
+    if (!r.ok) { $("result").style.color = "#b00020"; $("result").textContent = d.error; return; }
+    $("result").style.color = ["#b00020","#a66300","#1b7f3b"][d.strength];
+    $("result").textContent = `${d.label} (class ${d.strength}), ${(d.confidence*100).toFixed(1)}% model confidence`;
+    for (const [k, v] of Object.entries(d.features)) {
+      const row = $("table").insertRow(); row.insertCell().textContent = k; row.insertCell().textContent = v;
+    }
+  } catch { $("result").textContent = "Could not reach the server."; }
+};
+</script>
+</body>
+</html>

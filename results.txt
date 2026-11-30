@@ -1,0 +1,32 @@
+raw rows: 669879
+removed   239  misaligned rows with data in stray columns
+removed     0  missing/invalid target
+removed     1  NaN/empty password
+removed   366  non-ASCII/non-printable password
+removed    75  same password with conflicting labels
+removed    90  duplicates
+clean rows: 669108
+class counts: {0: 89482, 1: 496536, 2: 83090}
+baseline (majority)      val accuracy=0.74208  macro-F1=0.28398
+logistic regression      val accuracy=0.99962  macro-F1=0.99944
+decision tree            val accuracy=0.99972  macro-F1=0.99959
+random forest            val accuracy=0.99973  macro-F1=0.99960
+hist gradient boosting   val accuracy=0.99973  macro-F1=0.99960
+
+selected: logistic regression
+test accuracy=0.99960 macro-F1=0.99941
+              precision    recall  f1-score   support
+
+           0     0.9977    0.9993    0.9985     13423
+           1     0.9999    0.9996    0.9997     74481
+           2     1.0000    1.0000    1.0000     12463
+
+    accuracy                         0.9996    100367
+   macro avg     0.9992    0.9996    0.9994    100367
+weighted avg     0.9996    0.9996    0.9996    100367
+
+[[13414     9     0]
+ [   31 74450     0]
+ [    0     0 12463]]
+tree using ['length'] val macro-F1=0.9995
+tree using ['uppercase', 'lowercase', 'numeric', 'special'] val macro-F1=0.9994
